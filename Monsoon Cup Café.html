@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monsoon Cup Café</title>
+<meta name="claude:search" content="A one-page café website with a menu, an order cart, table booking through WhatsApp, opening hours and contact details. All names and prices are sample text to replace. Deep green and coffee colours.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef3ec;--ink:#17301f;--soft:#4b6152;--band:#1f4a32;--on:#f3f8f1;--line:#b9cbb9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#101c14;--ink:#e8f1e6;--soft:#a9bcae;--band:#25553a;--line:#31493a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101c14;--ink:#e8f1e6;--soft:#a9bcae;--band:#25553a;--line:#31493a}
+*{box-sizing:inherit}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.05rem/1.6 Fraunces,Georgia,serif}
+header{background:var(--band);color:var(--on);padding:1.25rem max(1.25rem,calc(50% - 24rem)) 4rem}
+nav{display:flex;gap:1.25rem;flex-wrap:wrap}
+button,input{font:inherit;padding:.5rem .8rem;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);max-width:100%}
+button{background:var(--band);color:var(--on);cursor:pointer}
+label{display:block;margin:.6rem 0}label input{display:block;width:20rem}
+dd button{margin-left:.75rem;padding:.2rem .7rem}#cart button{padding:0 .6rem;margin-left:.5rem}
+nav a{color:var(--on)}
+h1{font-size:clamp(2.8rem,11vw,5.5rem);line-height:1;margin:3.5rem 0 1rem}
+main,footer{max-width:50rem;margin:auto;padding:1.25rem}
+section{padding:2rem 0;border-bottom:1px solid var(--line)}
+dl{margin:0}
+dl div{display:flex;justify-content:space-between;gap:1rem;padding:.6rem 0;border-bottom:1px dotted var(--line)}
+dd{margin:0}
+p,footer{color:var(--soft)}
+header p{color:var(--on);max-width:32rem}
+</style>
+</head>
+<body>
+<header>
+<nav><a href="#menu">Menu</a><a href="#order">Your order</a><a href="#book">Book a table</a><a href="#hours">Hours</a><a href="#visit">Visit</a></nav>
+<h1>Monsoon Cup Café</h1>
+<p>Fresh filter coffee, hot snacks and a quiet table to enjoy them at.</p>
+</header>
+<main>
+<section id="menu">
+<h2>Menu</h2>
+<dl>
+<div><dt>Filter coffee</dt><dd>₹40</dd></div>
+<div><dt>Masala chai</dt><dd>₹30</dd></div>
+<div><dt>Cold coffee</dt><dd>₹90</dd></div>
+<div><dt>Vegetable sandwich</dt><dd>₹80</dd></div>
+<div><dt>Masala fries</dt><dd>₹100</dd></div>
+<div><dt>Chocolate brownie</dt><dd>₹110</dd></div>
+</dl>
+</section>
+<section id="order">
+<h2>Your order</h2>
+<ul id="cart"></ul>
+<p id="total" aria-live="polite"></p>
+<button id="send">Send order on WhatsApp</button>
+<p id="msg" role="status"></p>
+</section>
+<section id="book">
+<h2>Book a table</h2>
+<form id="f">
+<label>Name<input name="n" required></label>
+<label>Date<input name="d" type="date" required></label>
+<label>Time<input name="t" type="time" min="08:00" max="20:30" required></label>
+<label>Guests<input name="g" type="number" min="1" max="12" value="2" required></label>
+<button>Request booking on WhatsApp</button>
+</form>
+</section>
+<section id="hours">
+<h2>Opening hours</h2>
+<p>Every day, 8 am to 9 pm</p>
+</section>
+<section id="visit">
+<h2>Visit us</h2>
+<p>Your street address, your town<br>Phone: add your number<br>Email: hello@example.com</p>
+</section>
+</main>
+<footer>© Monsoon Cup Café</footer>
+<script>
+const PHONE=""; // café WhatsApp number with country code, digits only
+const $=id=>document.getElementById(id),cart={},price={};
+const wa=t=>window.open("https://wa.me/"+PHONE+"?text="+encodeURIComponent(t),"_blank","noopener");
+function draw(){
+ let sum=0;$("cart").textContent="";
+ for(const n in cart){
+  sum+=cart[n]*price[n];
+  const li=document.createElement("li"),b=document.createElement("button");
+  li.textContent=n+" × "+cart[n];b.textContent="−";b.setAttribute("aria-label","Remove one "+n);
+  b.onclick=()=>{if(!--cart[n])delete cart[n];draw()};
+  li.append(b);$("cart").append(li);
+ }
+ $("total").textContent=sum?"Total: ₹"+sum:"Your order is empty. Add items from the menu.";
+}
+document.querySelectorAll("#menu dl div").forEach(r=>{
+ const n=r.querySelector("dt").textContent,d=r.querySelector("dd");
+ price[n]=+d.textContent.replace(/\D/g,"");
+ const b=document.createElement("button");b.textContent="Add";b.setAttribute("aria-label","Add "+n);
+ b.onclick=()=>{cart[n]=(cart[n]||0)+1;$("msg").textContent="";draw()};d.append(b);
+});
+$("send").onclick=()=>{
+ const l=Object.keys(cart).map(n=>cart[n]+" x "+n);
+ if(!l.length){$("msg").textContent="Add an item first.";return}
+ wa("Order:\n"+l.join("\n")+"\n"+$("total").textContent);
+};
+$("f").onsubmit=e=>{e.preventDefault();const v=e.target.elements;
+ wa("Table booking: "+v.n.value+", "+v.d.value+" at "+v.t.value+", guests: "+v.g.value)};
+draw();
+</script>
+</body>
+</html>
